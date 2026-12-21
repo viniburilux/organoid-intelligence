@@ -1,0 +1,21 @@
+# Frozen two-record Itatani follow-up protocol
+
+Written 2026-12-21 BRT before reading event timestamps or any computed results for the second recording. This is a fixed internal check, not a public preregistration. Only archived spontaneous event timestamps are used.
+
+## Input and selection
+- Index: `fs363-org0.mat`, 400 s, first published example (already seen). Compare one other file from the same official Zenodo v1 `Indiv_organoids.zip`, expected 45 entries and archive checksum from Zenodo. Select candidates by ascending numeric (session number, organoid number) with prefix `fs` and a different session number than 363. Take the first file with the same eight channel IDs (0–7), duration >=400 s, and at least one event in each channel in each of the two analysis halves. This count-based minimum only avoids undefined correlations. Log inspected names, eligible choice and its hash. Do not rank candidates by coactivity or effect. Use first 400 s of chosen file and retain original indexes.
+
+## Primary analysis: unchanged from first pass
+- 50 ms nonoverlapping count bins, zero-lag Pearson correlations, [0,200) discovery and [200,400) held-out. Regress each member of a pair separately on intercept and sum of the other six channels in the same bin. Fit only on first half; use unchanged coefficients on both. Report all 28 unique pair coefficients before and after adjustment, and correlations between first and second maps.
+- Define within-record group by maximizing the mean of its three adjusted pair r values on discovery across all 56 trios (lexicographic tie-break). Report mean of those same pairs in held-out, rank of the discovery trio on held-out, and independently best held-out trio for comparison. Do not demand the same channel IDs in an independent recording. Report 5/6/7 specifically on original data even if it is no longer best; report the strongest discovery pair using same rule as first pass. Inspect whether patterns are concentrated rather than treating all edges alike.
+
+## Temporal controls (per recording)
+- Independently circularly roll each channel within each half by an independently sampled offset in 1–199 s (50 ms ticks, endpoints included), retaining each channel's rate and serial structure except the wrap. Tests alignment against a broad temporal null.
+- Independently permute each channel's 20 bin counts within each fixed one-second block of each half. This retains each channel's bin-count multiset and rate per second while breaking bin-to-bin alignment within the block; it does not retain fine serial structure. Tests time alignment conditional on coarse rate dynamics.
+- For each of 999 independently generated draws per control, re-fit the training adjustment, reselect the trio on surrogate training, and score those same pairs on surrogate held-out. Report observed mean held-out r versus median, 95th and 99th percentiles and Monte Carlo upper-tail rank (1+#>=observed)/(1+999); report also map agreement, descriptive. Generator NumPy PCG64 seed 20261221, deterministic order index then comparison, circular then within-second. Not a generalized population inference or evidence for a physical mechanism; original-record confirmatory claims are excluded.
+
+## Robustness (per recording)
+- Alternative reference signals restricted to channels outside the pair: number of other channels active in the current bin; standardized PC1 of those other channels, training means/SD and loadings frozen onto test (zero SD mapped to scale 1). Same split, binning and residual model. Report rank and mean of the primary discovery trio for all complete eight-channel references in both halves.
+- Leave each channel out in turn under the three references and recompute on the reduced set. If removed channel is outside the primary discovery trio, rank that fixed trio against all remaining trios, separately for both halves. If it is inside, rank the remaining fixed pair among all pairs, and report r. Drop no other observations or channels; describe any instability. Channels correspond to detector labels, not necessarily a spatial or cellular identity.
+
+Report the result even if none reproduces. No raw voltage, amplitudes, study procedures, or new data on the public web page. Archive code and derived summaries only in the requested repository, outside `site/`.
